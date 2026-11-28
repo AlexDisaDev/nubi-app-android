@@ -4,6 +4,7 @@ import android.app.Application
 import app.nubi.data.Compras
 import app.nubi.data.Repositorio
 import app.nubi.data.ResenasAppStore
+import app.nubi.ui.MonitorRed
 
 /**
  * Punto de entrada de la app. El cliente de Supabase (cuenta + estado de
@@ -18,6 +19,7 @@ import app.nubi.data.ResenasAppStore
 class NubiApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        MonitorRed.iniciar(this)
         Repositorio.iniciar(this)
         Compras.iniciar(this)
         // Solo deja listo el contexto y lee la caché; la descarga del feed

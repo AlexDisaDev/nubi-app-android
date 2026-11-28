@@ -329,6 +329,7 @@ internal val tablaTraducciones: Map<String, Map<String, String>> = mapOf(
     "Tu enlace de invitación" to mapOf("en" to "Your invitation link", "it" to "Il tuo link di invito", "fr" to "Votre lien d'invitation"),
     "Compartir enlace" to mapOf("en" to "Share link", "it" to "Condividi link", "fr" to "Partager le lien"),
     "Alguien especial" to mapOf("en" to "Someone special", "it" to "Qualcuno speciale", "fr" to "Quelqu'un de spécial"),
+    "Sin conexión. Tus cambios se guardan y se sincronizan solos al recuperar señal" to mapOf("en" to "No connection. Your changes are saved and will sync automatically once you're back online", "it" to "Nessuna connessione. Le modifiche vengono salvate e si sincronizzano da sole al ritorno del segnale", "fr" to "Pas de connexion. Vos modifications sont enregistrées et se synchronisent automatiquement dès le retour du réseau"),
     "Cada vez que lo pulses se crea un enlace nuevo, para una sola persona. Caduca a los 7 días si nadie lo usa." to mapOf("en" to "Each time you tap it, a new link is created for one person. It expires after 7 days if nobody uses it.", "it" to "Ogni volta che lo tocchi si crea un nuovo link, per una sola persona. Scade dopo 7 giorni se nessuno lo usa.", "fr" to "Chaque fois que vous appuyez, un nouveau lien est créé, pour une seule personne. Il expire au bout de 7 jours si personne ne l'utilise."),
     "Copiado" to mapOf("en" to "Copied", "it" to "Copiato", "fr" to "Copié"),
     "Copiar" to mapOf("en" to "Copy", "it" to "Copia", "fr" to "Copier"),
@@ -1019,4 +1020,6 @@ internal val tablaTraduccionesExtra: Map<String, Map<String, String>> = mapOf(
     "Opcional" to mapOf("en" to "Optional", "it" to "Facoltativo", "fr" to "Facultatif"),
     "Seleccionar hora" to mapOf("en" to "Select time", "it" to "Seleziona ora", "fr" to "Sélectionner l'heure"),
     "Continuar" to mapOf("en" to "Continue", "it" to "Continua", "fr" to "Continuer"),
+    // "Saltar" ya está arriba (usada también en el botón de la nueva
+    // pantalla del vídeo de bienvenida, VideoOnboarding.kt).
 )

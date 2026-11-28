@@ -457,6 +457,7 @@ private fun VisorFotoBebe(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaNuevoBebe(alGuardar: () -> Unit) {
+    val contexto = LocalContext.current
     var nombre by remember { mutableStateOf("") }
     var nacimiento by remember { mutableStateOf<Instant?>(null) }
     var prematuro by remember { mutableStateOf(false) }
@@ -503,6 +504,10 @@ fun PantallaNuevoBebe(alGuardar: () -> Unit) {
             ?: return
         val nuevoBebe = bebeNuevo(miId)
         Repositorio.guardarBebe(nuevoBebe)
+        // Marca pendiente el vídeo de bienvenida (ver TutorialOnboarding.kt):
+        // solo se pone a true aquí, en el alta de un bebé nuevo, así que a
+        // nadie que ya tuviera la app le aparece de golpe.
+        TutorialOnboarding.marcarPendiente(contexto)
         fun empezar(tipo: TipoRegistro, inicio: Instant) = Repositorio.guardarRegistro(
             Registro(bebeId = nuevoBebe.id, tipo = tipo, inicio = minOf(inicio, Instant.now()))
         )
@@ -3745,7 +3750,44 @@ private fun TarjetaDebug() {
                 }
             }
             Spacer(Modifier.height(10.dp))
+
+            // Fuerza la banda de "sin conexión" 3 segundos sin tener que
+            // poner el móvil en modo avión — ver MonitorRed.kt.
+            var mostrandoBandaDebug by remember { mutableStateOf(false) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(NubiGeometria.radioChico))
+                    .background(colores.lienzoAlto)
+                    .clickable(enabled = !mostrandoBandaDebug) {
+                        mostrandoBandaDebug = true
+                        MonitorRed.simularSinConexion()
+                    }
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "[Debug] Simular sin conexión",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        if (mostrandoBandaDebug) "Mostrando la banda ahora mismo…"
+                        else "Solo en esta build — enseña la banda amarilla 3 segundos",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colores.tintaTenue
+                    )
                 }
+            }
+            if (mostrandoBandaDebug) {
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(3000)
+                    mostrandoBandaDebug = false
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
     }
 
     if (mostrarPaywall) {

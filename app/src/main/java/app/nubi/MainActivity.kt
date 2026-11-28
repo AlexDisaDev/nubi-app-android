@@ -72,9 +72,12 @@ import app.nubi.data.EventosFunnel
 import app.nubi.data.Repositorio
 import app.nubi.data.Supabase
 import app.nubi.i18n.L10n
+import app.nubi.ui.BandaSinConexion
 import app.nubi.ui.Navegacion
 import app.nubi.ui.PantallaCargandoCompartido
 import app.nubi.ui.PantallaNuevoBebe
+import app.nubi.ui.PantallaVideoOnboarding
+import app.nubi.ui.TutorialOnboarding
 import app.nubi.ui.theme.NubiGeometria
 import app.nubi.ui.theme.NubiTheme
 import io.github.jan.supabase.auth.auth
@@ -190,17 +193,36 @@ fun PantallaRaiz() {
         }
     }
 
-    when (sessionStatus) {
-        is SessionStatus.Authenticated -> ContenidoApp()
-        // Al arrancar, sessionStatus empieza en Initializing mientras
-        // Supabase lee de disco la sesión guardada (casi siempre la hay).
-        // Antes esto caía en el "else" de abajo y se veía un parpadeo de
-        // PantallaLogin durante ese instante, aunque hubiera sesión. Se
-        // enseña la misma pantalla de logo+spinner que ya se usa más abajo
-        // (ContenidoApp, caso "cargando") hasta que se sepa de verdad si
-        // hay sesión o no.
-        is SessionStatus.Initializing -> PantallaCargandoSesion()
-        else -> PantallaLogin()
+    Box {
+        when (sessionStatus) {
+            is SessionStatus.Authenticated -> ContenidoApp()
+            // Al arrancar, sessionStatus empieza en Initializing mientras
+            // Supabase lee de disco la sesión guardada (casi siempre la hay).
+            // Antes esto caía en el "else" de abajo y se veía un parpadeo de
+            // PantallaLogin durante ese instante, aunque hubiera sesión. Se
+            // enseña la misma pantalla de logo+spinner que ya se usa más abajo
+            // (ContenidoApp, caso "cargando") hasta que se sepa de verdad si
+            // hay sesión o no.
+            is SessionStatus.Initializing -> PantallaCargandoSesion()
+            // RefreshFailure es justo "había sesión guardada, pero renovar el
+            // token ha fallado" — lo típico es que sea por no tener señal (el
+            // SDK intenta renovar el token contra el servidor y, sin red, falla
+            // la llamada entera). Antes caía también en el "else" de abajo y
+            // mandaba a PantallaLogin como si hubiera que volver a registrarse,
+            // aunque la sesión seguía guardada en el móvil (mismo fallo
+            // corregido en iOS, ver AutenticacionSupabase.swift). Si
+            // currentSessionOrNull() (lectura local, sin red) confirma que la
+            // sesión sigue ahí, se deja entrar igual: el SDK la renueva solo en
+            // cuanto una petición sí tenga red (ver los guard de
+            // Sincronizador.kt). Si de verdad no hay sesión guardada (caso muy
+            // raro aquí), se manda a login como antes.
+            is SessionStatus.RefreshFailure ->
+                if (Supabase.client.auth.currentSessionOrNull() != null) ContenidoApp() else PantallaLogin()
+            else -> PantallaLogin()
+        }
+        // Encima de cualquiera de las pantallas de arriba (login, carga,
+        // app normal), pegada arriba. Ver MonitorRed.kt.
+        BandaSinConexion()
     }
 }
 
@@ -293,6 +315,13 @@ fun ContenidoApp() {
         }
     }
 
+    // Vídeo de bienvenida pendiente tras el alta del primer bebé — ver
+    // TutorialOnboarding.kt. Se carga una sola vez (lazy, igual que
+    // ModoPresentacion) y por defecto es false, así que a nadie que ya
+    // tuviera la app le aparece de golpe.
+    LaunchedEffect(Unit) { TutorialOnboarding.cargar(contexto) }
+    val tutorialPendiente by TutorialOnboarding.pendiente.collectAsState()
+
     Box(Modifier.fillMaxSize()) {
     when {
         // Mismo tratamiento que VistaCargandoSesion en iOS, y que
@@ -327,6 +356,12 @@ fun ContenidoApp() {
         // Canjear un código sigue disponible desde Ajustes en todo momento.
         datos.bebe == null ->
             PantallaNuevoBebe(alGuardar = { })
+
+        // Vídeo de bienvenida, una sola vez, justo tras crear el bebé —
+        // antes de esperar al perfil: igual que RaizVista en iOS
+        // (VistaTutorialOnboarding entre VistaAlta y el contenido normal).
+        tutorialPendiente ->
+            PantallaVideoOnboarding(alTerminar = { TutorialOnboarding.marcarVisto(contexto) })
 
         // Ya NO hay muro de pago a la entrada: se deja usar la app con
         // partes gratis y partes premium (ver PantallaHoy, PantallaDia,

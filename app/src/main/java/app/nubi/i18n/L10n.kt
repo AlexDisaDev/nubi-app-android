@@ -59,6 +59,26 @@ object L10n {
         }
 
     /**
+     * Idioma del dispositivo tal cual lo reporta el sistema, reducido a los
+     * cuatro que soporta la app (si no es ninguno de los tres especiales,
+     * español) — independiente de lo que el usuario haya elegido en Ajustes
+     * (a diferencia de [idiomaEfectivo], que si ya hay una elección en
+     * Ajustes la respeta). Puerto exacto de L10n.idiomaDelSistema en iOS.
+     *
+     * Se usa en el vídeo de bienvenida del alta: ese momento ocurre nada más
+     * entrar, antes de que el usuario haya podido tocar nada en Ajustes, así
+     * que lo que hay que mostrar es el idioma real del móvil, no el valor
+     * (todavía "Automático" por defecto) de DatosNubi.idioma.
+     */
+    val idiomaDelSistema: IdiomaNubi
+        get() = when (Locale.getDefault().language.lowercase()) {
+            "en" -> IdiomaNubi.INGLES
+            "it" -> IdiomaNubi.ITALIANO
+            "fr" -> IdiomaNubi.FRANCES
+            else -> IdiomaNubi.ESPANOL
+        }
+
+    /**
      * Locale de Java para formatear nombres de día/mes y mayúsculas/
      * minúsculas acorde al idioma efectivo — Android por sí solo usaría el
      * locale del sistema, no el elegido en Ajustes (que puede ser distinto

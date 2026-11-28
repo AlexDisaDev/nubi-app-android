@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Para la banda de "sin conexión" (MonitorRed.kt): saber si hay red,
+         sin esto ConnectivityManager puede negarse en algunos dispositivos. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Avisos locales: medicina, citas y (más adelante) sueño. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
