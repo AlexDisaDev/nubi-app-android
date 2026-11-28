@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.nubi.i18n.L10n
+import app.nubi.ui.theme.LienzoOscuro
 
 /**
  * Vídeo de bienvenida que se enseña una única vez, justo tras darse de alta
@@ -41,9 +42,13 @@ import app.nubi.i18n.L10n
  * El vídeo se enseña ENTERO, sin recortar (VideoView ya hace esto por
  * defecto): como el contenido tiene textos y avisos cerca de los bordes del
  * encuadre, recortar para llenar la pantalla (probado y descartado) se
- * comía parte de esos textos. Se prefiere la pequeña franja negra arriba y
- * abajo que deja un vídeo 9:16 en un móvil más alargado, antes que perder
- * texto.
+ * comía parte de esos textos. Se prefiere la pequeña franja arriba y abajo
+ * que deja un vídeo 9:16 en un móvil más alargado, antes que perder texto.
+ *
+ * Esa franja se pinta con [LienzoOscuro] en vez de negro puro: es el mismo
+ * color exacto de fondo con el que está renderizado el vídeo (ver
+ * video_tutorial.py, LIENZO = (22, 20, 35) = 0x161423), así que la franja
+ * se funde con el propio vídeo en vez de notarse como un borde negro.
  */
 @Composable
 fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
@@ -65,7 +70,7 @@ fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
         return
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxSize().background(LienzoOscuro)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
