@@ -6,8 +6,11 @@ import android.widget.VideoView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,11 +48,20 @@ import app.nubi.ui.theme.LienzoOscuro
  * comía parte de esos textos. Se prefiere la pequeña franja arriba y abajo
  * que deja un vídeo 9:16 en un móvil más alargado, antes que perder texto.
  *
- * Esa franja se pinta con [LienzoOscuro] en vez de negro puro: es el mismo
- * color exacto de fondo con el que está renderizado el vídeo (ver
- * video_tutorial.py, LIENZO = (22, 20, 35) = 0x161423), así que la franja
- * se funde con el propio vídeo en vez de notarse como un borde negro.
+ * Esa franja se pinta con DOS colores, no uno: como [VideoView] centra el
+ * vídeo (mismo hueco arriba y abajo), la mitad superior de la pantalla cae
+ * siempre dentro del hueco de arriba, y la mitad inferior dentro del de
+ * abajo. Arriba, [COLOR_FRANJA_SUPERIOR] (0x201C36): el brillo lila de
+ * fondo() en video_tutorial.py es tan ancho y difuminado que en toda la
+ * franja superior del vídeo queda prácticamente plano, en ese tono —
+ * comprobado renderizando el fotograma y leyendo el píxel. Abajo,
+ * [LienzoOscuro] (0x161423): el lienzo liso de siempre, lejos del brillo.
+ * Un solo color no bastaba porque esos dos tonos del propio vídeo son
+ * distintos; con dos mitades, cada una se funde con la parte del vídeo que
+ * tiene justo al lado.
  */
+private val COLOR_FRANJA_SUPERIOR = Color(0xFF201C36)
+
 @Composable
 fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
     val contexto = LocalContext.current
@@ -70,7 +82,12 @@ fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
         return
     }
 
-    Box(Modifier.fillMaxSize().background(LienzoOscuro)) {
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth().background(COLOR_FRANJA_SUPERIOR))
+            Box(Modifier.weight(1f).fillMaxWidth().background(LienzoOscuro))
+        }
+
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
