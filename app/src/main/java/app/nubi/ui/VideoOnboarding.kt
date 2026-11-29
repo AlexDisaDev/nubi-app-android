@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import app.nubi.data.EventoNombre
+import app.nubi.data.EventosFunnel
 import app.nubi.i18n.L10n
 import app.nubi.ui.theme.LienzoOscuro
 
@@ -71,6 +73,11 @@ import app.nubi.ui.theme.LienzoOscuro
  * error), se fuerza [VideoView.stopPlayback] explícitamente en vez de
  * confiar solo en que Android lo libere por su cuenta al desmontar la
  * vista.
+ *
+ * Todo lo que pasa aquí se apunta en el embudo con los mismos nombres de
+ * evento que iOS (ver EventoNombre: TUTORIAL_VIEWED al abrirse,
+ * TUTORIAL_SKIPPED con el segundo por el que iban, TUTORIAL_COMPLETED si
+ * lo ven entero y TUTORIAL_FAILED si no se pudo reproducir).
  */
 private val COLOR_FRANJA_SUPERIOR = Color(0xFF201C36)
 
@@ -86,17 +93,62 @@ fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
         contexto.resources.getIdentifier(nombreArchivo, "raw", contexto.packageName)
     }
 
+    val referenciaVideoView = remember { mutableStateOf<VideoView?>(null) }
+    // El vídeo puede acabar por varios caminos casi a la vez (termina solo
+    // justo cuando alguien pulsa "Saltar", un error después de haber
+    // salido ya…): solo cuenta el primero, para no duplicar eventos del
+    // embudo ni llamar dos veces a alTerminar.
+    val yaTerminado = remember { mutableStateOf(false) }
+
+    /** Salida única: apunta en el embudo cómo acabó y entra en la app. */
+    val terminarCon: (String, Map<String, String>) -> Unit = { evento, extra ->
+        if (!yaTerminado.value) {
+            yaTerminado.value = true
+            EventosFunnel.registrar(
+                evento,
+                mapOf("idioma" to L10n.idiomaDelSistema.rawValue) + extra
+            )
+            alTerminarActual()
+        }
+    }
+
+    // Una sola vez por pantalla, aunque recomponga: es el denominador del
+    // embudo (cuánta gente llega a ver el vídeo).
+    LaunchedEffect(Unit) {
+        EventosFunnel.registrar(
+            EventoNombre.TUTORIAL_VIEWED,
+            mapOf("idioma" to L10n.idiomaDelSistema.rawValue)
+        )
+    }
+
     // Sin el vídeo para este idioma (no debería pasar nunca: los cuatro van
     // empaquetados en res/raw), se entra directo en la app en vez de dejar
     // al usuario mirando una pantalla negra sin salida.
     if (idRecurso == 0) {
-        LaunchedEffect(Unit) { alTerminarActual() }
+        LaunchedEffect(Unit) {
+            terminarCon(EventoNombre.TUTORIAL_FAILED, mapOf("motivo" to "recurso_no_encontrado"))
+        }
         return
     }
 
-    val referenciaVideoView = remember { mutableStateOf<VideoView?>(null) }
     DisposableEffect(Unit) {
         onDispose { referenciaVideoView.value?.stopPlayback() }
+    }
+
+    /** "Saltar": lo interesante es por qué segundo lo dejan. */
+    val alSaltar: () -> Unit = {
+        val vista = referenciaVideoView.value
+        val posicionMs = vista?.currentPosition ?: 0
+        val duracionMs = vista?.duration ?: 0   // -1 si todavía no se sabe
+        val extra = buildMap<String, String> {
+            if (posicionMs >= 0) {
+                put("segundo", (posicionMs / 1000).toString())
+                if (duracionMs > 0) {
+                    put("porcentaje", (posicionMs * 100L / duracionMs).toString())
+                }
+            }
+        }
+        terminarCon(EventoNombre.TUTORIAL_SKIPPED, extra)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -111,8 +163,16 @@ fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
                 VideoView(ctx).apply {
                     referenciaVideoView.value = this
                     setVideoURI(Uri.parse("android.resource://${ctx.packageName}/$idRecurso"))
-                    setOnCompletionListener { alTerminarActual() }
-                    setOnErrorListener { _, _, _ -> alTerminarActual(); true }
+                    setOnCompletionListener {
+                        terminarCon(EventoNombre.TUTORIAL_COMPLETED, emptyMap())
+                    }
+                    setOnErrorListener { _, que, extra ->
+                        terminarCon(
+                            EventoNombre.TUTORIAL_FAILED,
+                            mapOf("motivo" to "mediaplayer_$que/$extra")
+                        )
+                        true
+                    }
                     setOnPreparedListener { reproductor: MediaPlayer ->
                         reproductor.isLooping = false
                         start()
@@ -130,7 +190,7 @@ fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
                 .align(Alignment.TopEnd)
                 .padding(top = 40.dp, end = 20.dp)
                 .background(Color.Black.copy(alpha = 0.35f), CircleShape)
-                .clickable { alTerminarActual() }
+                .clickable { alSaltar() }
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
     }

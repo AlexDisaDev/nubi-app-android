@@ -43,6 +43,14 @@ object EventoNombre {
     const val AUTH_COMPLETED = "auth_completed"
     const val AUTH_FAILED = "auth_failed"
     const val AUTH_ABANDONED = "auth_abandoned"
+
+    // Vídeo de bienvenida tras crear el bebé (ver VideoOnboarding.kt).
+    // Todos llevan metadata "idioma" (es/en/it/fr: el vídeo se elige por el
+    // idioma del móvil, así se pueden comparar entre ellos).
+    const val TUTORIAL_VIEWED = "tutorial_viewed"        // se abre la pantalla del vídeo
+    const val TUTORIAL_SKIPPED = "tutorial_skipped"      // pulsa "Saltar" (metadata segundo, porcentaje)
+    const val TUTORIAL_COMPLETED = "tutorial_completed"  // lo ve entero
+    const val TUTORIAL_FAILED = "tutorial_failed"        // no se pudo reproducir (metadata motivo)
 }
 
 /**
