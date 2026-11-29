@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -58,6 +60,17 @@ import app.nubi.ui.theme.LienzoOscuro
  * Un solo color no bastaba porque esos dos tonos del propio vídeo son
  * distintos; con dos mitades, cada una se funde con la parte del vídeo que
  * tiene justo al lado.
+ *
+ * [VideoView] usa [android.view.SurfaceView] por debajo, y Android tiene un
+ * fallo conocido con esto: si un segundo vídeo se abre dentro de la misma
+ * sesión de la app justo después de que el primero se reprodujera (p. ej.
+ * al borrar la cuenta y crear otro bebé sin cerrar la app), la superficie
+ * del anterior a veces no se libera a tiempo y el nuevo se queda mudo —
+ * fondo y "Saltar" se ven, pero el vídeo nunca arranca. Por eso se guarda
+ * la referencia al VideoView y, al salir de esta pantalla (ver/saltar/
+ * error), se fuerza [VideoView.stopPlayback] explícitamente en vez de
+ * confiar solo en que Android lo libere por su cuenta al desmontar la
+ * vista.
  */
 private val COLOR_FRANJA_SUPERIOR = Color(0xFF201C36)
 
@@ -81,6 +94,11 @@ fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
         return
     }
 
+    val referenciaVideoView = remember { mutableStateOf<VideoView?>(null) }
+    DisposableEffect(Unit) {
+        onDispose { referenciaVideoView.value?.stopPlayback() }
+    }
+
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth().background(COLOR_FRANJA_SUPERIOR))
@@ -91,6 +109,7 @@ fun PantallaVideoOnboarding(alTerminar: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 VideoView(ctx).apply {
+                    referenciaVideoView.value = this
                     setVideoURI(Uri.parse("android.resource://${ctx.packageName}/$idRecurso"))
                     setOnCompletionListener { alTerminarActual() }
                     setOnErrorListener { _, _, _ -> alTerminarActual(); true }
