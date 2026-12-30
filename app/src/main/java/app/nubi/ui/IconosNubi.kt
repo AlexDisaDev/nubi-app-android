@@ -396,52 +396,40 @@ private fun DrawScope.dibujarLunaOjoAbierto(color: Color) {
  *  que no se parecía nada a un pañal). Mismo truco de recorte que
  *  dibujarLuna: se junta el "sólido" en un Path y se le resta el círculo
  *  del hueco con PathOperation.Difference. */
-/** Cuenco con tenedor: la alimentación complementaria (botón verde de Día). */
+/** Cuenco con cuchara: la alimentación complementaria (botón verde de Día). */
 private fun DrawScope.dibujarPlato(color: Color) {
     val w = size.width
     val h = size.height
 
     // Cuenco: media circunferencia con la boca hacia arriba.
-    val radio = w * 0.2833f
+    val radio = w * 0.25f
     drawArc(
         color = color,
         startAngle = 0f,
         sweepAngle = 180f,
         useCenter = true,
-        topLeft = Offset(w * 0.4167f - radio, h * 0.4583f - radio),
+        topLeft = Offset(w * 0.3583f - radio, h * 0.4583f - radio),
         size = Size(radio * 2f, radio * 2f)
     )
-    // Base / mantel
+    // Mantel / base
     drawRoundRect(
         color = color,
-        topLeft = Offset(w * 0.1f, h * 0.7917f),
-        size = Size(w * 0.6333f, h * 0.0875f),
-        cornerRadius = CornerRadius(w * 0.0438f)
+        topLeft = Offset(w * 0.075f, h * 0.7833f),
+        size = Size(w * 0.5667f, h * 0.0833f),
+        cornerRadius = CornerRadius(w * 0.0417f)
     )
-    // Tenedor: tres púas, travesaño y mango
-    val grosor = w * 0.075f
-    listOf(0.7583f, 0.8417f, 0.925f).forEach { fx ->
-        drawLine(
-            color = color,
-            start = Offset(w * fx, h * 0.1333f),
-            end = Offset(w * fx, h * 0.3458f),
-            strokeWidth = grosor,
-            cap = StrokeCap.Round
-        )
-    }
-    drawLine(
+    // Cuchara: cazo
+    drawOval(
         color = color,
-        start = Offset(w * 0.7583f, h * 0.3458f),
-        end = Offset(w * 0.925f, h * 0.3458f),
-        strokeWidth = grosor,
-        cap = StrokeCap.Round
+        topLeft = Offset(w * 0.7083f, h * 0.1083f),
+        size = Size(w * 0.1833f, h * 0.2667f)
     )
-    drawLine(
+    // Cuchara: mango
+    drawRoundRect(
         color = color,
-        start = Offset(w * 0.8417f, h * 0.3458f),
-        end = Offset(w * 0.8417f, h * 0.8583f),
-        strokeWidth = grosor,
-        cap = StrokeCap.Round
+        topLeft = Offset(w * 0.7625f, h * 0.3333f),
+        size = Size(w * 0.075f, h * 0.5333f),
+        cornerRadius = CornerRadius(w * 0.0375f)
     )
 }
 
