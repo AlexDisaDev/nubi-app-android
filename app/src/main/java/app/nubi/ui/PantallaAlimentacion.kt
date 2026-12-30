@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -301,9 +303,12 @@ fun HojaComida(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // fill = false para que una hoja corta no se estire a toda la
+                // pantalla: solo cede sitio al botón fijo de abajo.
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = NubiGeometria.margen)
-                .padding(bottom = 28.dp)
+                .padding(bottom = 8.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
@@ -449,14 +454,22 @@ fun HojaComida(
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
-            Button(
-                onClick = { guardar() },
-                colors = ButtonDefaults.buttonColors(containerColor = colores.menta, contentColor = colores.tinta),
-                shape = RoundedCornerShape(NubiGeometria.radioChico),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(L10n.t("Guardar")) }
         }
+
+        // Guardar fijo abajo, dentro de la zona segura: se ve siempre sin
+        // tener que desplazar, igual que las hojas de HojasRegistro.kt y que
+        // el .pieConBoton de iOS.
+        Button(
+            onClick = { guardar() },
+            colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
+            shape = RoundedCornerShape(50),
+            contentPadding = PaddingValues(vertical = 14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(top = 10.dp, bottom = 6.dp)
+                .navigationBarsPadding()
+        ) { Text(L10n.t("Guardar")) }
     }
 
     if (mostrarSelectorFecha) {

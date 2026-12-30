@@ -488,7 +488,7 @@ fun HojaExtraccion(
             Spacer(Modifier.height(18.dp))
             Button(
                 onClick = { guardar() },
-                colors = ButtonDefaults.buttonColors(containerColor = colores.cielo, contentColor = colores.tinta),
+                colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                 shape = RoundedCornerShape(NubiGeometria.radioChico),
                 modifier = Modifier.fillMaxWidth()
             ) { Text(L10n.t("Guardar")) }
@@ -643,7 +643,7 @@ fun HojaUso(
             Spacer(Modifier.height(18.dp))
             Button(
                 onClick = { guardar() },
-                colors = ButtonDefaults.buttonColors(containerColor = colores.melocoton, contentColor = colores.tinta),
+                colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                 shape = RoundedCornerShape(NubiGeometria.radioChico),
                 modifier = Modifier.fillMaxWidth()
             ) { Text(L10n.t("Guardar")) }

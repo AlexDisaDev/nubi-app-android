@@ -209,7 +209,7 @@ fun HojaBiberon(
             boton = {
                 Button(
                     onClick = { guardar(conCantidad = true) },
-                    colors = ButtonDefaults.buttonColors(containerColor = colores.mantequilla, contentColor = colores.tinta),
+                    colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                     shape = RoundedCornerShape(NubiGeometria.radioChico),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(L10n.t("Guardar")) }
@@ -407,7 +407,7 @@ fun HojaPanal(
                         )
                         onCerrar()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = colores.cielo, contentColor = colores.tinta),
+                    colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                     shape = RoundedCornerShape(NubiGeometria.radioChico),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(L10n.t("Guardar")) }
@@ -1077,7 +1077,7 @@ fun HojaSiestaDia(bebeId: String, dia: LocalDate, horaInicial: Instant = Instant
                         )
                         onCerrar()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = colores.menta, contentColor = colores.tinta),
+                    colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                     shape = RoundedCornerShape(NubiGeometria.radioChico),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(L10n.t("Guardar")) }
@@ -1156,7 +1156,7 @@ fun HojaFinSueno(registro: Registro, titulo: String, onCerrar: () -> Unit) {
                         )
                         onCerrar()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = colores.tinta),
+                    colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                     shape = RoundedCornerShape(NubiGeometria.radioChico),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(L10n.t("Guardar")) }
@@ -1309,7 +1309,7 @@ fun HojaDespertarNocturno(bebeId: String, dia: LocalDate, horaInicial: Instant =
                         )
                         onCerrar()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = colores.coral, contentColor = colores.tinta),
+                    colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                     shape = RoundedCornerShape(NubiGeometria.radioChico),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(L10n.t("Guardar")) }
@@ -1398,7 +1398,7 @@ fun HojaBanoDia(bebeId: String, dia: LocalDate, horaInicial: Instant = Instant.n
                         Repositorio.guardarRegistro(base.copy(inicio = inicio, banoContento = contento))
                         onCerrar()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = colores.rosa, contentColor = colores.tinta),
+                    colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                     shape = RoundedCornerShape(NubiGeometria.radioChico),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(L10n.t("Guardar")) }
@@ -1529,7 +1529,7 @@ fun HojaPechoHora(
                         Repositorio.guardarRegistro(base.copy(inicio = inicio, fin = fin, lado = lado))
                         onCerrar()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = colores.melocoton, contentColor = colores.tinta),
+                    colors = ButtonDefaults.buttonColors(containerColor = colores.lila, contentColor = colores.tinta),
                     shape = RoundedCornerShape(NubiGeometria.radioChico),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(L10n.t("Guardar")) }
