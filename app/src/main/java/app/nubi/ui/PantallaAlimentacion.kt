@@ -246,13 +246,19 @@ private fun FilaComida(comida: ComidaComplementaria, onEditar: () -> Unit, onBor
 fun HojaComida(
     bebeId: String,
     comida: ComidaComplementaria? = null,
+    /**
+     * Fecha con la que se abre una comida NUEVA: el día que se esté viendo
+     * en la pestaña Día, no necesariamente hoy. Al editar una comida que ya
+     * existe no se usa (manda la suya).
+     */
+    fechaInicial: Instant? = null,
     onCerrar: () -> Unit
 ) {
     val colores = NubiTheme.colores
     val contexto = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    var fecha by remember { mutableStateOf(comida?.fecha ?: Instant.now()) }
+    var fecha by remember { mutableStateOf(comida?.fecha ?: fechaInicial ?: Instant.now()) }
     var nombre by remember { mutableStateOf(comida?.nombre ?: "") }
     var categoria by remember { mutableStateOf(comida?.categoria ?: CategoriaAlimento.OTRO) }
     var fotos by remember { mutableStateOf(comida?.fotos ?: emptyList()) }

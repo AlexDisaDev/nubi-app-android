@@ -43,6 +43,8 @@ val RosaClara          = Color(0xFFEFC0D4)
 val RosaOscura         = Color(0xFFD99CB5)
 val IndigoClaro        = Color(0xFF6E63A6)
 val IndigoOscuro       = Color(0xFF9B8FD4)
+val VerdeClaro         = Color(0xFFB5CF8C)   // alimentación complementaria
+val VerdeOscuro        = Color(0xFF8FAF66)
 val CoralClaro         = Color(0xFFE88B7B)   // rojo pastel, para despertares
 val CoralOscuro        = Color(0xFFD46B5A)
 

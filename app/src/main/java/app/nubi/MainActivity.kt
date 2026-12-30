@@ -76,6 +76,8 @@ import app.nubi.ui.BandaSinConexion
 import app.nubi.ui.Navegacion
 import app.nubi.ui.PantallaCargandoCompartido
 import app.nubi.ui.PantallaNuevoBebe
+import app.nubi.ui.PantallaOnboarding
+import app.nubi.ui.PresentacionInicial
 import app.nubi.ui.PantallaVideoOnboarding
 import app.nubi.ui.TutorialOnboarding
 import app.nubi.ui.theme.NubiGeometria
@@ -217,8 +219,8 @@ fun PantallaRaiz() {
             // Sincronizador.kt). Si de verdad no hay sesión guardada (caso muy
             // raro aquí), se manda a login como antes.
             is SessionStatus.RefreshFailure ->
-                if (Supabase.client.auth.currentSessionOrNull() != null) ContenidoApp() else PantallaLogin()
-            else -> PantallaLogin()
+                if (Supabase.client.auth.currentSessionOrNull() != null) ContenidoApp() else LoginConPresentacion()
+            else -> LoginConPresentacion()
         }
         // Encima de cualquiera de las pantallas de arriba (login, carga,
         // app normal), pegada arriba. Ver MonitorRed.kt.
@@ -517,6 +519,18 @@ private fun BotonGoogle(entrando: Boolean, onClick: () -> Unit) {
  * enlace app.nubi://login-callback que usaba antes el enlace mágico por
  * email (ya retirado de esta pantalla).
  */
+@Composable
+private fun LoginConPresentacion() {
+    val contexto = LocalContext.current
+    // Se lee durante la propia composición, no en un LaunchedEffect: si no,
+    // el primer fotograma sería el login y la presentación entraría después
+    // de un parpadeo.
+    remember(contexto) { PresentacionInicial.cargar(contexto); Unit }
+    val presentacionVista by PresentacionInicial.visto.collectAsState()
+
+    if (presentacionVista) PantallaLogin() else PantallaOnboarding(onTerminar = {})
+}
+
 @Composable
 fun PantallaLogin() {
     var error by remember { mutableStateOf<String?>(null) }

@@ -2604,6 +2604,7 @@ private fun BotoneraDia(bebeId: String, dia: LocalDate, premium: Boolean) {
     var menuPechoAbierto by remember { mutableStateOf(false) }
     var ladoPechoElegido by remember { mutableStateOf<LadoPecho?>(null) }
     var mostrarBloqueo by remember { mutableStateOf(false) }
+    var hojaComidaAbierta by remember { mutableStateOf(false) }
 
     fun alTocar(origen: String, abrir: () -> Unit) {
         if (bloqueado) { OrigenPaywall.marcar(origen); mostrarBloqueo = true } else abrir()
@@ -2615,7 +2616,10 @@ private fun BotoneraDia(bebeId: String, dia: LocalDate, premium: Boolean) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            TipoRegistro.entries.chunked(4).forEach { fila ->
+            // 4 arriba y 5 abajo. El noveno botón (comida) no cabía en el
+            // chunked(4) de antes: habría caído solo en una tercera fila.
+            listOf(TipoRegistro.entries.take(4), TipoRegistro.entries.drop(4))
+                .forEachIndexed { indiceFila, fila ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
@@ -2639,6 +2643,14 @@ private fun BotoneraDia(bebeId: String, dia: LocalDate, premium: Boolean) {
                             BotonCircular(tipo, bloqueado = bloqueado) {
                                 alTocar("linea_" + tipo.name.lowercase()) { hojaAbierta = tipo }
                             }
+                        }
+                    }
+                    // Alimentación complementaria. No entra en TipoRegistro a
+                    // propósito: ese enum va serializado a la base de datos y
+                    // las comidas son su propia tabla (ComidaComplementaria).
+                    if (indiceFila == 1) {
+                        BotonCircularComida(bloqueado = bloqueado) {
+                            alTocar("linea_comida") { hojaComidaAbierta = true }
                         }
                     }
                 }
@@ -2675,8 +2687,51 @@ private fun BotoneraDia(bebeId: String, dia: LocalDate, premium: Boolean) {
         HojaPechoHora(bebeId = bebeId, lado = lado, dia = dia) { ladoPechoElegido = null }
     }
 
+    if (hojaComidaAbierta) {
+        HojaComida(
+            bebeId = bebeId,
+            fechaInicial = dia.atTime(LocalTime.now()).atZone(zonaLocal).toInstant(),
+            onCerrar = { hojaComidaAbierta = false }
+        )
+    }
+
     if (mostrarBloqueo) {
         HojaPremiumBloqueado(origen = "linea") { mostrarBloqueo = false }
+    }
+}
+
+@Composable
+private fun BotonCircularComida(bloqueado: Boolean, onClick: () -> Unit) {
+    val colores = NubiTheme.colores
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(colores.verde)
+                .graphicsLayer(alpha = if (bloqueado) 0.4f else 1f),
+            contentAlignment = Alignment.Center
+        ) {
+            Icono(IconoNubi.PLATO, tint = colores.tinta, tamano = 17.5.dp)
+        }
+        if (bloqueado) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(colores.superficie),
+                contentAlignment = Alignment.Center
+            ) {
+                Icono(IconoNubi.CANDADO, tint = colores.tintaSuave, tamano = 10.dp)
+            }
+        }
     }
 }
 

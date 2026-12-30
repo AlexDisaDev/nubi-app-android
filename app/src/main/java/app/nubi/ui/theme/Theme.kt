@@ -36,6 +36,8 @@ data class NubiColores(
     val rosa: Color,
     val indigo: Color,
     val coral: Color,
+    /** Alimentación complementaria (el botón del plato en Día). */
+    val verde: Color,
     val sombra: Color,
     val sombraFuerte: Color
 )
@@ -56,6 +58,7 @@ private val coloresClaros = NubiColores(
     rosa = RosaClara,
     indigo = IndigoClaro,
     coral = CoralClaro,
+    verde = VerdeClaro,
     sombra = SombraClara,
     sombraFuerte = SombraFuerteClara
 )
@@ -76,6 +79,7 @@ private val coloresOscuros = NubiColores(
     rosa = RosaOscura,
     indigo = IndigoOscuro,
     coral = CoralOscuro,
+    verde = VerdeOscuro,
     sombra = SombraOscura,
     sombraFuerte = SombraFuerteOscura
 )
