@@ -610,7 +610,9 @@ private fun EtiquetaSeccionAlim(texto: String) {
     )
 }
 
-private fun etiquetaCategoria(c: CategoriaAlimento): String = when (c) {
+/** Nombre traducido de la categoría. Lo usa también la lista del día
+ *  (FilaComidaDia en Pantallas.kt), por eso ya no es private. */
+internal fun etiquetaCategoria(c: CategoriaAlimento): String = when (c) {
     CategoriaAlimento.FRUTA -> L10n.t("Fruta")
     CategoriaAlimento.VERDURA -> L10n.t("Verdura")
     CategoriaAlimento.PROTEINA -> L10n.t("Proteína")

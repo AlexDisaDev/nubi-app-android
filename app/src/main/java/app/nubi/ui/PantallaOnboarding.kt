@@ -41,7 +41,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.LaunchedEffect
 import app.nubi.R
+import app.nubi.data.EventoNombre
+import app.nubi.data.EventosFunnel
 import app.nubi.i18n.L10n
 import app.nubi.ui.theme.NubiTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,6 +101,15 @@ fun PantallaOnboarding(onTerminar: () -> Unit) {
 
     val altoNubes = (LocalConfiguration.current.screenWidthDp * PROPORCION_NUBES).dp
 
+    // Salta también al deslizar, no solo al pulsar el botón: así se ve si
+    // alguien llega a la tercera pantalla sin tocar "Continuar".
+    LaunchedEffect(pagina) {
+        EventosFunnel.registrar(
+            EventoNombre.ONBOARDING_VIEWED,
+            mapOf("pantalla" to (pagina + 1).toString())
+        )
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -152,8 +164,13 @@ fun PantallaOnboarding(onTerminar: () -> Unit) {
             Button(
                 onClick = {
                     if (pagina < ULTIMA) {
+                        EventosFunnel.registrar(
+                            EventoNombre.ONBOARDING_NEXT_TAPPED,
+                            mapOf("pantalla" to (pagina + 1).toString())
+                        )
                         ambito.launch { estadoPagina.animateScrollToPage(pagina + 1) }
                     } else {
+                        EventosFunnel.registrar(EventoNombre.ONBOARDING_COMPLETED)
                         PresentacionInicial.marcarVisto(contexto)
                         onTerminar()
                     }

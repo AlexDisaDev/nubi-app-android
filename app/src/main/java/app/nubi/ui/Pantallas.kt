@@ -99,6 +99,9 @@ import androidx.compose.ui.window.DialogProperties
 import app.nubi.BuildConfig
 import app.nubi.R
 import app.nubi.data.Bebe
+import app.nubi.data.CategoriaAlimento
+import app.nubi.data.ComidaComplementaria
+import app.nubi.data.GustoComida
 import app.nubi.data.FotosNubi
 import app.nubi.data.GuiaEdadAjustada
 import app.nubi.data.LadoPecho
@@ -2094,6 +2097,9 @@ private fun textoEdadCorta(bebe: Bebe, hasta: Instant): String = L10n.textoEdadC
 fun PantallaDia(
     bebe: Bebe,
     registros: List<Registro>,
+    /** Comidas complementarias. No son Registro (otra tabla y otro tipo),
+     *  así que llegan aparte y se intercalan por hora en la lista del día. */
+    comidas: List<ComidaComplementaria> = emptyList(),
     premium: Boolean,
     // Hora de despertar marcada a mano en el alta, si el usuario la indicó
     // ahí y hoy todavía no hay ningún registro real (ver RelojDelDia.kt).
@@ -2104,6 +2110,11 @@ fun PantallaDia(
     val colores = NubiTheme.colores
     var diaSeleccionado by remember { mutableStateOf(LocalDate.now(zonaLocal)) }
     val hoy = LocalDate.now(zonaLocal)
+    var comidaEditando by remember { mutableStateOf<ComidaComplementaria?>(null) }
+    var comidaABorrar by remember { mutableStateOf<ComidaComplementaria?>(null) }
+    val comidasDelDia = comidas.filter {
+        it.fecha.atZone(zonaLocal).toLocalDate() == diaSeleccionado
+    }
     // Al tocar una fila de "Todo lo del día" se reabre su misma hoja de
     // registro, en modo edición (ver HojaEditarRegistro más abajo).
     var registroEditando by remember { mutableStateOf<Registro?>(null) }
@@ -2238,7 +2249,7 @@ fun PantallaDia(
         )
         Spacer(Modifier.height(10.dp))
 
-        if (listaCompleta.isEmpty()) {
+        if (listaCompleta.isEmpty() && comidasDelDia.isEmpty()) {
             Text(
                 L10n.t("Todavía no hay nada apuntado"),
                 style = MaterialTheme.typography.bodyMedium,
@@ -2246,14 +2257,35 @@ fun PantallaDia(
             )
         } else {
             val filas = agruparTomasPecho(listaCompleta)
-            filas.forEachIndexed { indice, grupo ->
+            val entradas = (filas.map { EntradaDia.Registros(it) } +
+                comidasDelDia.map { EntradaDia.Comida(it) }).sortedBy { it.instante }
+
+            entradas.forEachIndexed { indice, entrada ->
+                val esUltimaEntrada = indice == entradas.lastIndex
+
+                if (entrada is EntradaDia.Comida) {
+                    FilaComidaDia(
+                        comida = entrada.comida,
+                        esUltimo = esUltimaEntrada,
+                        // Mismo criterio que los registros: editar es premium,
+                        // borrar se deja siempre (son sus datos).
+                        onEditar = {
+                            if (premium) comidaEditando = entrada.comida
+                            else { OrigenPaywall.marcar("linea_editar"); mostrarBloqueo = true }
+                        },
+                        onBorrar = { comidaABorrar = entrada.comida }
+                    )
+                    return@forEachIndexed
+                }
+
+                val grupo = (entrada as EntradaDia.Registros).grupo
                 val registro = grupo.last()
                 if (grupo.size > 1) {
                     FilaTomaPechoCombinada(
                         tramos = grupo,
                         diaMostrado = diaSeleccionado,
                         ahora = ahoraDia,
-                        esUltimo = indice == filas.lastIndex,
+                        esUltimo = esUltimaEntrada,
                         onEditar = { if (premium) tomaAEditar = grupo else { OrigenPaywall.marcar("linea_editar"); mostrarBloqueo = true } },
                         // Borra la toma entera: los dos lados.
                         onBorrar = { grupo.forEach { Repositorio.borrarRegistro(it.id) } }
@@ -2264,7 +2296,7 @@ fun PantallaDia(
                     FilaTimeline(
                         registro = registro,
                         diaMostrado = diaSeleccionado,
-                        esUltimo = indice == filas.lastIndex && !conDespertar,
+                        esUltimo = esUltimaEntrada && !conDespertar,
                         onEditar = {
                             // Sin premium la lista se ve entera, pero es de solo
                             // lectura: editar cualquier registro abre el paywall.
@@ -2276,13 +2308,15 @@ fun PantallaDia(
                         FilaDespertarDia(
                             hora = registro.fin!!,
                             nombre = bebe.nombre,
-                            esUltimo = indice == filas.lastIndex
+                            esUltimo = esUltimaEntrada
                         )
                     }
                 }
 
                 // Entre dos sueños seguidos, cuánto tiempo pasó despierto.
-                val siguiente = filas.getOrNull(indice + 1)?.first()
+                val siguiente = entradas.drop(indice + 1)
+                    .filterIsInstance<EntradaDia.Registros>()
+                    .firstOrNull()?.grupo?.first()
                 if (registro.tipo.esSueno && registro.fin != null &&
                     siguiente != null && siguiente.tipo.esSueno
                 ) {
@@ -2351,8 +2385,115 @@ fun PantallaDia(
         }
     }
 
+    comidaEditando?.let { c ->
+        HojaComida(bebeId = bebe.id, comida = c, onCerrar = { comidaEditando = null })
+    }
+
+    comidaABorrar?.let { c ->
+        AlertDialog(
+            onDismissRequest = { comidaABorrar = null },
+            title = { Text(L10n.t("¿Borrar esta comida?")) },
+            text = { Text(L10n.t("Esta acción no se puede deshacer.")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    Repositorio.borrarComida(c.id)
+                    comidaABorrar = null
+                }) { Text(L10n.t("Eliminar")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { comidaABorrar = null }) { Text(L10n.t("Cancelar")) }
+            }
+        )
+    }
+
     if (mostrarBloqueo) {
         HojaPremiumBloqueado(origen = "linea") { mostrarBloqueo = false }
+    }
+}
+
+/** Una entrada de la lista del día: un grupo de registros, o una comida. */
+private sealed class EntradaDia {
+    abstract val instante: Instant
+
+    data class Registros(val grupo: List<Registro>) : EntradaDia() {
+        override val instante: Instant get() = grupo.first().inicio
+    }
+
+    data class Comida(val comida: ComidaComplementaria) : EntradaDia() {
+        override val instante: Instant get() = comida.fecha
+    }
+}
+
+/** Fila de una comida complementaria, con la misma forma que FilaTimeline. */
+@Composable
+private fun FilaComidaDia(
+    comida: ComidaComplementaria,
+    esUltimo: Boolean,
+    onEditar: () -> Unit,
+    onBorrar: () -> Unit
+) {
+    val colores = NubiTheme.colores
+    Row(modifier = Modifier.fillMaxWidth().clickable(onClick = onEditar)) {
+        Box(
+            modifier = Modifier.width(40.dp).height(if (esUltimo) 40.dp else 64.dp),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            if (!esUltimo) {
+                Box(
+                    Modifier
+                        .padding(top = 40.dp)
+                        .width(2.dp)
+                        .fillMaxHeight()
+                        .background(colores.separador)
+                )
+            }
+            BadgeIcono(
+                IconoNubi.PLATO,
+                colorFondo = colores.verde,
+                colorIcono = colores.tinta,
+                tamano = 40.dp,
+                tamanoIcono = 18.dp
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f).padding(top = 2.dp, bottom = 16.dp)) {
+            Text(
+                comida.nombre.ifEmpty { L10n.t("Comida") },
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1
+            )
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    formatoHoraCorta.format(comida.fecha) + " · " + etiquetaCategoria(comida.categoria),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colores.tintaSuave
+                )
+                comida.gusto?.let { g ->
+                    Icono(
+                        if (g == GustoComida.LE_GUSTO) IconoNubi.PULGAR_ARRIBA else IconoNubi.PULGAR_ABAJO,
+                        tint = if (g == GustoComida.LE_GUSTO) colores.menta else colores.melocoton,
+                        tamano = 14.dp
+                    )
+                }
+            }
+            if (comida.nota.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
+                Text(comida.nota, style = MaterialTheme.typography.bodySmall, color = colores.tintaTenue)
+            }
+        }
+        Box(
+            modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onEditar),
+            contentAlignment = Alignment.Center
+        ) {
+            Icono(IconoNubi.LAPIZ, tint = colores.tintaSuave, tamano = 16.dp)
+        }
+        Box(
+            modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onBorrar),
+            contentAlignment = Alignment.Center
+        ) {
+            Icono(IconoNubi.EQUIS, tint = colores.tintaSuave, tamano = 16.dp)
+        }
     }
 }
 

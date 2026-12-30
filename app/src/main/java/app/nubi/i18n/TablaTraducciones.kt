@@ -45,6 +45,8 @@ internal val tablaTraducciones: Map<String, Map<String, String>> = mapOf(
     "Tomas" to mapOf("en" to "Feeds", "it" to "Poppate", "fr" to "Repas"),
     "Pañales" to mapOf("en" to "Diapers", "it" to "Pannolini", "fr" to "Couches"),
     "Bebé dormido" to mapOf("en" to "Sleeping baby", "it" to "Bebè che dorme", "fr" to "Bébé endormi"),
+    "Comida" to mapOf("en" to "Food", "it" to "Pappa", "fr" to "Repas"),
+    "¿Borrar esta comida?" to mapOf("en" to "Delete this food?", "it" to "Eliminare questa pappa?", "fr" to "Supprimer ce repas ?"),
     "Guardar" to mapOf("en" to "Save", "it" to "Salva", "fr" to "Enregistrer"),
     "Cancelar" to mapOf("en" to "Cancel", "it" to "Annulla", "fr" to "Annuler"),
     "Más de Nubi" to mapOf("en" to "More from Nubi", "it" to "Altro da Nubi", "fr" to "Plus de Nubi"),

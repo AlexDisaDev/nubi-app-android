@@ -334,7 +334,7 @@ fun Navegacion(perfil: Perfil?, alCerrarSesion: () -> Unit) {
                                 )
                             }
                             Pestana.DIA -> datos.bebe?.let {
-                                PantallaDia(it, datos.registros, premium = premium, despertarManual = datos.despertarManual)
+                                PantallaDia(it, datos.registros, comidas = datos.comidas, premium = premium, despertarManual = datos.despertarManual)
                             }
                             Pestana.CRECE -> datos.bebe?.let { PantallaCrece(it, datos.medidas) }
                             Pestana.SALUD -> datos.bebe?.let {

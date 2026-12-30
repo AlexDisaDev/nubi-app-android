@@ -50,7 +50,15 @@ object EventoNombre {
     const val TUTORIAL_VIEWED = "tutorial_viewed"        // se abre la pantalla del vídeo
     const val TUTORIAL_SKIPPED = "tutorial_skipped"      // pulsa "Saltar" (metadata segundo, porcentaje)
     const val TUTORIAL_COMPLETED = "tutorial_completed"  // lo ve entero
-    const val TUTORIAL_FAILED = "tutorial_failed"        // no se pudo reproducir (metadata motivo)
+    const val TUTORIAL_FAILED = "tutorial_failed"
+
+    // Presentación de 3 pantallas antes del login (ver PantallaOnboarding).
+    // Mismo contrato de tabla que iOS. Llevan metadata "pantalla" (1/2/3)
+    // menos la de completado. No hay onboarding_skipped: no hay botón de
+    // saltar, las tres son obligatorias.
+    const val ONBOARDING_VIEWED = "onboarding_viewed"
+    const val ONBOARDING_NEXT_TAPPED = "onboarding_next_tapped"
+    const val ONBOARDING_COMPLETED = "onboarding_completed"        // no se pudo reproducir (metadata motivo)
 }
 
 /**
