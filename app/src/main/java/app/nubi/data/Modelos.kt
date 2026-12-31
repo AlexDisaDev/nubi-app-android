@@ -310,9 +310,11 @@ data class ComidaComplementaria(
     val gusto: GustoComida? = null,
     val nota: String = "",
     /**
-     * En iOS las fotos son los bytes del JPEG dentro del propio objeto.
-     * Aquí son rutas: en local, ficheros del móvil; en Supabase, rutas
-     * dentro del bucket de Storage. Máximo 2, como en iOS.
+     * Una sola foto por comida. En iOS son los bytes del JPEG dentro del
+     * propio objeto; aquí es la ruta de un fichero del móvil (nubi.json se
+     * reescribe entero en cada guardado, así que los bytes no van dentro).
+     * Hacia Supabase viaja en base64 dentro de la propia fila: la traducción
+     * en los dos sentidos está en Sincronizador (paraSubir y conservar).
      */
     val fotos: List<String> = emptyList(),
     @SerialName("actualizado_en") val actualizadoEn: Fecha = Instant.now()

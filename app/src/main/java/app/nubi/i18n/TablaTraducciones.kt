@@ -510,7 +510,7 @@ internal val tablaTraducciones: Map<String, Map<String, String>> = mapOf(
     "¿Qué comió?" to mapOf("en" to "What did they eat?", "it" to "Cosa ha mangiato?", "fr" to "Qu'a-t-il mangé ?"),
     "Puré de calabaza" to mapOf("en" to "Pumpkin purée", "it" to "Purea di zucca", "fr" to "Purée de courge"),
     "Categoría" to mapOf("en" to "Category", "it" to "Categoria", "fr" to "Catégorie"),
-    "Fotos (máx 2)" to mapOf("en" to "Photos (max 2)", "it" to "Foto (max 2)", "fr" to "Photos (max 2)"),
+    "Foto" to mapOf("en" to "Photo", "it" to "Foto", "fr" to "Photo"),
     "Hacer foto" to mapOf("en" to "Take photo", "it" to "Scatta foto", "fr" to "Prendre une photo"),
     "Elegir foto" to mapOf("en" to "Choose photo", "it" to "Scegli foto", "fr" to "Choisir une photo"),
     "Seleccionar foto" to mapOf("en" to "Select photo", "it" to "Seleziona foto", "fr" to "Sélectionner une photo"),

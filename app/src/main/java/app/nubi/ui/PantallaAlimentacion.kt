@@ -274,13 +274,17 @@ fun HojaComida(
 
     val lanzadorCamara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { exito ->
         val fichero = ficheroTemporalCamara
-        if (exito && fichero != null && fotos.size < 2) {
-            fotos = fotos + fichero.absolutePath
+        // La cámara escribe el JPEG a tamaño completo (varios MB): se
+        // recomprime sobre el mismo fichero antes de quedárselo, porque de ahí
+        // sale el base64 que viaja en la fila de la comida.
+        if (exito && fichero != null && fotos.isEmpty()) {
+            FotosNubi.comprimirComida(fichero)
+            fotos = listOf(fichero.absolutePath)
         }
     }
     val lanzadorGaleria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null && fotos.size < 2) {
-            FotosNubi.copiarDesdeUri(contexto, uri)?.let { ruta -> fotos = fotos + ruta }
+        if (uri != null && fotos.isEmpty()) {
+            FotosNubi.comprimirDesdeUri(contexto, uri)?.let { ruta -> fotos = listOf(ruta) }
         }
     }
 
@@ -383,15 +387,15 @@ fun HojaComida(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(16.dp)) {
-                    EtiquetaSeccionAlim(L10n.t("Fotos (máx 2)"))
+                    EtiquetaSeccionAlim(L10n.t("Foto"))
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BotonFotoAlim(IconoNubi.CAMARA, L10n.t("Hacer foto"), habilitado = fotos.size < 2) {
+                        BotonFotoAlim(IconoNubi.CAMARA, L10n.t("Hacer foto"), habilitado = fotos.isEmpty()) {
                             val fichero = FotosNubi.nuevoFichero(contexto)
                             ficheroTemporalCamara = fichero
                             lanzadorCamara.launch(FotosNubi.uriParaFichero(contexto, fichero))
                         }
-                        BotonFotoAlim(IconoNubi.GALERIA, L10n.t("Elegir foto"), habilitado = fotos.size < 2) {
+                        BotonFotoAlim(IconoNubi.GALERIA, L10n.t("Elegir foto"), habilitado = fotos.isEmpty()) {
                             lanzadorGaleria.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                             )

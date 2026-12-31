@@ -310,7 +310,15 @@ class Sincronizador(private val local: AlmacenLocal) {
         val seleccion: String = "*",
         val columnaBebe: String = "bebe_id",
         /** Al aplicar lo del servidor, qué se conserva de la fila local. */
-        val conservar: ((local: T?, servidor: T) -> T)? = null
+        val conservar: ((local: T?, servidor: T) -> T)? = null,
+        /**
+         * Transforma el modelo justo antes de convertirlo en fila. Sirve
+         * cuando el móvil guarda un campo de una forma y Supabase de otra
+         * (las fotos de una comida: rutas aquí, base64 allí). Se aplica
+         * también a la fila base, así que los dos lados se comparan en la
+         * misma representación y un cambio de foto se detecta sin bucles.
+         */
+        val paraSubir: ((T) -> T)? = null
     )
 
     private fun uuid(s: String) = s.lowercase()
@@ -374,11 +382,32 @@ class Sincronizador(private val local: AlmacenLocal) {
         Def(
             Tablas.COMIDAS, 1, ComidaComplementaria.serializer(), { uuid(it.id) }, { r, _ -> uuid(r.bebeId) },
             { it.comidas }, { d, l -> d.copy(comidas = l) },
-            // Las fotos de las comidas son ficheros de ESTE móvil: no se
-            // suben (otro móvil no podría abrirlas) y se conservan al bajar.
-            soloLocales = setOf("fotos"),
+            // La foto de la comida viaja en base64 dentro de la propia fila,
+            // igual que la del bebé en fotos_bebe. En el móvil se guarda como
+            // fichero (nubi.json se reescribe entero en cada guardado), así
+            // que aquí se traduce en los dos sentidos.
+            paraSubir = { c ->
+                c.copy(fotos = c.fotos.mapNotNull {
+                    if (FotosNubi.esRuta(it)) FotosNubi.base64DeRuta(it) else it
+                })
+            },
             conservar = { localFila, servidor ->
-                servidor.copy(fotos = localFila?.fotos ?: servidor.fotos.filter { File(it).exists() })
+                val rutas = servidor.fotos.mapNotNull { valor ->
+                    if (FotosNubi.esRuta(valor)) {
+                        valor.takeIf { File(it).exists() }
+                    } else {
+                        // Si el fichero que ya hay en el móvil es esa misma
+                        // foto, se reaprovecha en vez de escribirla otra vez.
+                        localFila?.fotos?.firstOrNull {
+                            FotosNubi.esRuta(it) && FotosNubi.base64DeRuta(it) == valor
+                        } ?: FotosNubi.guardarDesdeBase64(valor)
+                    }
+                }
+                // La foto que ya no está en el servidor se va también de aquí.
+                localFila?.fotos
+                    ?.filter { FotosNubi.esRuta(it) && it !in rutas }
+                    ?.forEach { FotosNubi.borrar(it) }
+                servidor.copy(fotos = rutas)
             }
         ),
         Def(
@@ -393,7 +422,8 @@ class Sincronizador(private val local: AlmacenLocal) {
 
     /** La fila como la entiende Supabase, sin actualizado_en ni lo local. */
     private fun <T> fila(def: Def<T>, valor: T): JsonObject {
-        val o = json.encodeToJsonElement(def.serializer, valor).jsonObject
+        val listo = def.paraSubir?.invoke(valor) ?: valor
+        val o = json.encodeToJsonElement(def.serializer, listo).jsonObject
         return JsonObject(o.filterKeys { k ->
             k != "actualizado_en" && k !in def.soloLocales &&
                 // Bebé de antes de usuario_id: no se compara ni se manda vacío.

@@ -2,6 +2,7 @@ package app.nubi
 
 import android.app.Application
 import app.nubi.data.Compras
+import app.nubi.data.FotosNubi
 import app.nubi.data.Repositorio
 import app.nubi.data.ResenasAppStore
 import app.nubi.ui.MonitorRed
@@ -20,6 +21,7 @@ class NubiApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         MonitorRed.iniciar(this)
+        FotosNubi.iniciar(this)
         Repositorio.iniciar(this)
         Compras.iniciar(this)
         // Solo deja listo el contexto y lee la caché; la descarga del feed
